@@ -2562,6 +2562,7 @@
     <string name="devicetype_ak75_pro" translatable="false">AK75 PRO</string>
     <string name="devicetype_ak86" translatable="false">AK86</string>
     <string name="devicetype_ef14" translatable="false">EF14</string>
+    <string name="devicetype_beqo_v10" translatable="false">2BEQO V10</string>
     <string name="devicetype_domyos_t540" translatable="false">Domyos T540</string>
     <string name="devicetype_concept2_pm5" translatable="false">Concept2 PM5</string>
     <string name="devicetype_even_realities_g1" translatable="false">Even Realities G1</string>

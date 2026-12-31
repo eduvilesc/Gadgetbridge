@@ -27,6 +27,7 @@ import java.io.ByteArrayOutputStream;
 import java.util.List;
 
 import nodomain.freeyourgadget.gadgetbridge.entities.Alarm;
+import nodomain.freeyourgadget.gadgetbridge.model.NotificationSpec;
 
 public class Ak102DeviceSupportTest {
 
@@ -41,6 +42,18 @@ public class Ak102DeviceSupportTest {
         alarm.setTitle(title);
         alarm.setUnused(false);
         return alarm;
+    }
+
+    @Test
+    public void testNotificationContent() {
+        final NotificationSpec spec = new NotificationSpec();
+        spec.setTitle("Ana");
+        spec.setBody("hola");
+        spec.setSourceAppId("com.whatsapp");
+        assertEquals("hola", Ak102DeviceSupport.buildNotificationContent(spec, "Ana", false));
+        assertEquals("Ana: hola", Ak102DeviceSupport.buildNotificationContent(spec, "Ana", true));
+        spec.setSourceAppId("com.whatsapp.w4b");
+        assertEquals("[Business] Ana: hola", Ak102DeviceSupport.buildNotificationContent(spec, "Ana", true));
     }
 
     @Test

@@ -75,6 +75,7 @@ import nodomain.freeyourgadget.gadgetbridge.devices.femometer.FemometerVinca2Dev
 import nodomain.freeyourgadget.gadgetbridge.devices.fitcloud.ak102.Ak102Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.fitcloud.ak75.Ak75ProCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.fitcloud.ak86.Ak86Coordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.fitcloud.beqo.BeqoV10Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.fitcloud.colmi.ColmiI31Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.fitcloud.ef14.Ef14Coordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.fitpro.FitProDeviceCoordinator;
@@ -898,6 +899,7 @@ public enum DeviceType {
     AK75_PRO(Ak75ProCoordinator::new),
     AK86(Ak86Coordinator::new),
     EF14(Ef14Coordinator::new),
+    BEQO_V10(BeqoV10Coordinator::new),
     LAXASFIT_Q11(LaxasFitCoordinator::new),
     ITAG(ITagCoordinator::new),
     IKEA_IDASEN(IdasenCoordinator::new),

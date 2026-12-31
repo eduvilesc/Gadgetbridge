@@ -1,0 +1,48 @@
+name: APK V10
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [v10-notificaciones]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # versionCode is the commit count
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Optional: with these secrets every build has the same signature, so updates install
+      # over the previous one. Without them, a throwaway debug key is used.
+      - name: Build APK
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEYSTOREPASS: ${{ secrets.KEYSTOREPASS }}
+          KEYALIAS: ${{ secrets.KEYALIAS }}
+        run: |
+          chmod +x gradlew
+          args=()
+          if [ -n "$SIGNING_KEY" ]; then
+            echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/keystore.p12"
+            args+=("-Dnightly_store_file=$RUNNER_TEMP/keystore.p12" "-Dnightly_store_password=$KEYSTOREPASS" "-Dnightly_key_alias=$KEYALIAS" "-Dnightly_key_password=$KEYSTOREPASS")
+          fi
+          ./gradlew --no-configuration-cache :app:assembleMainlineNightly "${args[@]}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gadgetbridge-v10
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+
+      - name: Notification tests
+        run: ./gradlew --no-configuration-cache :app:testMainlineDebugUnitTest --tests '*Ak102DeviceSupportTest'

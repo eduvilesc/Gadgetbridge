@@ -106,6 +106,7 @@ import nodomain.freeyourgadget.gadgetbridge.model.DeviceService;
 import nodomain.freeyourgadget.gadgetbridge.model.GPSCoordinate;
 import nodomain.freeyourgadget.gadgetbridge.model.MusicSpec;
 import nodomain.freeyourgadget.gadgetbridge.model.MusicStateSpec;
+import nodomain.freeyourgadget.gadgetbridge.model.DeviceType;
 import nodomain.freeyourgadget.gadgetbridge.model.NotificationSpec;
 import nodomain.freeyourgadget.gadgetbridge.model.WeatherSpec;
 import nodomain.freeyourgadget.gadgetbridge.model.weather.Weather;
@@ -920,7 +921,26 @@ public class Ak102DeviceSupport extends AbstractBTLESingleDeviceSupport {
     @Override
     public void onNotification(final NotificationSpec notificationSpec) {
         final String name = StringUtils.getFirstOf(notificationSpec.getSender(), notificationSpec.getTitle());
+        final boolean nameInContent = getDevice().getType() == DeviceType.BEQO_V10;
+        final String content = buildNotificationContent(notificationSpec, name, nameInContent);
+        sendNotification(mapNotificationType(notificationSpec), name, content);
+    }
+
+    /**
+     * @param nameInContent for watches that do not display the name field: prefix the content
+     *                      with the name, and tell WhatsApp Business apart from WhatsApp
+     */
+    static String buildNotificationContent(final NotificationSpec notificationSpec, final String name,
+                                           final boolean nameInContent) {
         final StringBuilder content = new StringBuilder();
+        if (nameInContent) {
+            if ("com.whatsapp.w4b".equals(notificationSpec.getSourceAppId())) {
+                content.append("[Business] ");
+            }
+            if (!StringUtils.isNullOrEmpty(name)) {
+                content.append(name).append(": ");
+            }
+        }
         if (!StringUtils.isNullOrEmpty(notificationSpec.getTitle()) && !notificationSpec.getTitle().equals(name)) {
             content.append(notificationSpec.getTitle()).append(": ");
         }
@@ -929,7 +949,7 @@ public class Ak102DeviceSupport extends AbstractBTLESingleDeviceSupport {
         } else if (!StringUtils.isEmpty(notificationSpec.getSubject())) {
             content.append(notificationSpec.getSubject());
         }
-        sendNotification(mapNotificationType(notificationSpec), name, content.toString());
+        return content.toString();
     }
 
     private byte mapNotificationType(final NotificationSpec notificationSpec) {
