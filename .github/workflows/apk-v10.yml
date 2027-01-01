@@ -22,6 +22,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # "nopebble" can be installed next to the regular Gadgetbridge (no provider clash).
       # Optional: with these secrets every build has the same signature, so updates install
       # over the previous one. Without them, a throwaway debug key is used.
       - name: Build APK
@@ -36,7 +37,7 @@ jobs:
             echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/keystore.p12"
             args+=("-Dnightly_store_file=$RUNNER_TEMP/keystore.p12" "-Dnightly_store_password=$KEYSTOREPASS" "-Dnightly_key_alias=$KEYALIAS" "-Dnightly_key_password=$KEYSTOREPASS")
           fi
-          ./gradlew --no-configuration-cache :app:assembleMainlineNightly "${args[@]}"
+          ./gradlew --no-configuration-cache :app:assembleMainlineNopebble "${args[@]}"
 
       - uses: actions/upload-artifact@v4
         with:
